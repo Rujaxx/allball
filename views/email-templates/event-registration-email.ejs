@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registration Confirmation</title>
+    <style>
+        table,
+        th,
+        td {
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+    </style>
+</head>
+
+<body>
+    <p>
+        <span style="text-transform: capitalize;"><%=userName%></span>,
+    </p>
+    <p>Thank you for registering to participate in the <%=eventName%>. Please see your registration details below.</p>
+
+    Date Registered: <%=dateRegistered%><br>
+    Date Paid: <%=datePaid%><br>
+    Payment Method: <%=paymentMethod%><br>
+    Payment Notes: <%=paymentNotes%><br>
+    Total Paid: <%=totalPaid%><br>
+    <p>*<span><%=eventName%></span> must verify receipt of payment.</p>
+    <p>Registered Team Members:</p>
+
+    <table style="width:100%">
+        <tr>
+            <th>Coach</th>
+            <th>AAU Number</th>
+        </tr>
+        <tr>
+            <td>
+                <span style="text-transform: capitalize;"><%=coachName%></span>
+            </td>
+            <td>
+                <%=coachAAU_number%>
+            </td>
+        </tr>
+    </table>
+    <br>
+    <table style="width:100%">
+        <tr>
+            <th>Player</th>
+            <th>AAU Number</th>
+        </tr>
+        <% players.forEach(function(item, index) { %>
+            <tr>
+                <td>
+                    <span style="text-transform: capitalize;"><%=item.name%></span>
+                </td>
+                <td>
+                    <%=item.AAU_number%>
+                </td>
+            </tr>
+            <% }) %>
+    </table><br>
+
+    <p>If any member of your team has outstanding documents to submit, please ensure they are submitted as soon as
+        possible.</p>
+
+    <p>For questions regarding this registration confirmation, please contact the Event Operator.</p>
+
+    Sincerely,<br>
+    <span><%=eventName%></span>
+</body>
+
+</html>

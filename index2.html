@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Socket.IO chat</title>
+    <!-- <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self' gap:; script-src 'self' data: https://ssl.gstatic.com 'unsafe-inline'; object-src *; style-src 'self' data: 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self' data:; connect-src *"
+    /> -->
+    <!-- REQUEST: ["room": "64d1de9df031fc36b365c582"] -->
+    <style>
+      body {
+        margin: 0;
+        padding-bottom: 3rem;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+      }
+
+      #form {
+        background: rgba(0, 0, 0, 0.15);
+        padding: 0.25rem;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        height: 3rem;
+        box-sizing: border-box;
+        backdrop-filter: blur(10px);
+      }
+      #input {
+        border: none;
+        padding: 0 1rem;
+        flex-grow: 1;
+        border-radius: 2rem;
+        margin: 0.25rem;
+      }
+      #input:focus {
+        outline: none;
+      }
+      #form > button {
+        background: #333;
+        border: none;
+        padding: 0 1rem;
+        margin: 0.25rem;
+        border-radius: 3px;
+        outline: none;
+        color: #fff;
+      }
+
+      #messages {
+        list-style-type: none;
+        margin: 0;
+        padding: 0;
+      }
+      #messages > li {
+        padding: 0.5rem 1rem;
+      }
+      #messages > li:nth-child(odd) {
+        background: #efefef;
+      }
+    </style>
+  </head>
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+       var token="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY0YzExMGRiYzkxZjA4OWY1NzNhMDc1YyIsIm5hbWUiOiJyaXlhIHJheSIsInBob25lIjoiKzkxNzYyMDE2ODA3MiIsImlhdCI6MTY5NTg4MjgzMSwiZXhwIjoxNzI3NDE4ODMxfQ.qWc0_5l8505KGpz_haybN2xI7vkCM6uy9WkXz6sMd4w"
+      // var token ="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY0YzBiN2JkZDE4NDk2OGI2ZTQxYzViOCIsIm5hbWUiOiJyYXkgeXUiLCJwaG9uZSI6Iis5MTk4ODI0MjAyNDEiLCJpYXQiOjE2OTU4ODQyODgsImV4cCI6MTcyNzQyMDI4OH0._Unf5-FZBmwLpvNDbw_JDEyXCKCgn7Ek4mKDAzxVHCE"
+    const socket = io.connect("http://localhost:7475", {
+      query: {
+        token,
+        version: "v6",
+        webTokenByPass: false,
+        userId: "64097b53f32e3ec35df52771",
+      },
+    });
+
+    var form = document.getElementById("form");
+    var input = document.getElementById("input");
+    socket.on("staffAutofill", (data) => {});
+    socket.on("stopStaffautofill", (data) => {});
+    socket.on("importGamesError", (data) => {
+      console.log("error", data);
+    });
+    //now sessionId
+    function joinRoom() {
+      socket.emit(
+        "join",
+        {
+          room: "64fed81e260059b5af7b6c34",
+          updateContributorStatus:false,
+          calendarEventId:"64fed81e260059b5af7b6c34"
+        },
+        (ack) => {}
+      );
+      socket.on("rejoinedSession", (data) => {
+        console.log(data, "user joined");
+      });
+      socket.on("", (data) => {
+        console.log(data, "user joined");
+      });
+    }
+
+    function leaveRoom() {
+      socket.emit(
+        "leave",
+        {
+          room: "6481b019943e747043ee4d78",
+        },
+        (ack) => {}
+      );
+    }
+
+    function checkRoom() {
+      socket.emit(
+        "checkRoom",
+        {
+          roomName: "65153fdd49c1a7e46b4ccb2e", // 65153fdd49c1a7e46b4ccb2e
+        },
+        (ack) => {}
+      );
+    }
+    function startPossession() {
+      socket.emit(
+        "startPossession",
+        {
+          calendarEventId: "64b79ecf28a2fa1c9c1650ac",
+          sessionId:"",
+          statTypeId: "649d44dc5d5fb36e9e77e281", // possesionId
+          teamId: "64a556cdf6375a7798ae38d2",
+          type: "possession", // only for FE use
+          quarter: "1hf",
+          statSessionType: "recorded",
+          userSessionIteration: 1,
+          // userId: "645110e692e89e82d923d470",
+          type: "possession",
+          teamName: "BhavyaTeam1",
+        },
+        (ack) => {}
+      );
+      socket.on("getGameSummary", (data) => {
+        console.log(data);
+      });
+      socket.on("sendAndReceiveTeamScore", (data) => {
+        console.log("scoreData", data);
+      });
+    }
+    //add userId parameter used to give playerId when coach login (id which exist stats & recorded)
+
+    // for live stats session with contribution entry will create
+    function updateStatsEntrance() {
+      socket.emit(
+        "updateStatsEntrance",
+        {
+          calendarEventId: "64cd0c860184ec16ff119ebc",
+          sessionId:"", //primary case
+          statCategoryId: "", //prim or sec or "" (allStats)
+          userId:"",
+          sendRequestedUserId:"", //send requested
+          //  userId:"640ebe9b94f055fbdc1f4f42" //taken from token
+          // teamId: "63f871fda97e2c3d93b3bc64",
+        },
+        (ack) => {}
+      );
+      socket.on("updateStatsEntrance", (data) => {
+        console.log(data);
+      });
+      socket.on("acceptOrDeclineStatsRequest", (data) => {
+        console.log("accept",data);
+      });
+      socket.on("newUserJoined", (data) => {
+        console.log(data);
+      });
+    }
+
+    function acceptOrDeclineStatsRequest() {
+      socket.emit(
+        "acceptOrDeclineStatsRequest",
+        {
+          calendarEventId: "64c21c8e084ecd23e52a9ab7",
+          type:"accepted",  //accepted or declined
+          senderId:"64b7cace2e1a63b30485d867",
+          sessionId: "", 
+          statCategoryId:""
+        },
+        (ack) => {}
+      );
+      socket.on("acceptOrDeclineStatsRequest", (data) => {
+        console.log("accept",data);
+      });
+    }
+
+    function sendAndReceiveTeamScore() {
+      socket.emit(
+        "sendAndReceiveTeamScore",
+        {
+          calendarEventId: "64c795279ec32d28ada38d7c", //6481b019943e747043ee4d78
+          sessionId:"",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          scoreStatIn: false, //false outside stat tracker screen & true inside game screen
+          userId:"" //Optinal
+        },
+      
+        (ack) => {}
+      );
+      socket.on("sendAndReceiveTeamScore", (data) => {
+        console.log(data);
+      });
+    }
+
+    function addGameScores() {
+      socket.emit(
+        "addGameScores",
+        {
+          calendarEventId: "64c3a06fedb238a556cb989f", //gameId
+          sessionId:"64f21654245c07ea96122710", 
+          teamId: "64c3a023edb238a556cb96fc", //641c408f980a83f83ce0cecc 641c409672b606d81a581777
+          type: "points",
+          recordingSeconds: "20",
+          statTypeId: "64d256931acffc156a8bf0b1",
+          playerId: "64b91f33f93c6281606e608b", // new it will be team role _id
+          points: 0,
+          quarter: "1hf",
+          fullName: "",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          name: "ammy",
+          jerseyNo: 130,
+          profileImage: "",
+          teamName: "GameTeam1",
+          teamLogo:"",
+          cordinates:{
+            xAxis:"",
+            yAxis:"",
+          },
+          userId:"64b7cace2e1a63b30485d867"
+      
+        },
+        (ack) => {}
+      );
+      socket.on("getGameSummary", (data) => {
+        console.log(data, "1");
+      });
+      socket.on("sendAndReceiveTeamScore", (data) => {
+        console.log(data, "sendScore ");
+      });
+      // socket.on("getGamePlayerstats", (data) => {
+      //   console.log(data, "3");
+      // });
+      socket.on("getStatsDetails", (data) => {
+        console.log(data, "4");
+      });
+    }
+
+    function updateGameScores() {
+      socket.emit(
+        "updateGameScores",
+        {
+          calendarEventId: "64a55744f6375a7798ae38d3", //replace to game id
+          sessionId:"", 
+          statsId: "64b2666351629b8a4abc06d4", //replace to game summary id
+          statTypeId: "649d44dc5d5fb36e9e77e268",
+          teamId: "64a556cdf6375a7798ae38d2",
+          playerId: "6499335ff0946958f1f8ac41", //6388849615a6ba11bdbd32b6 635bb27ad1079eec3a2bd971  6386ed3334adba410c271123
+          type: "points",
+          points: 3,
+          increment: true,
+          quarter: "1qt",
+          fullName: "points",
+          statSessionType: "recorded",
+          userSessionIteration: 1,
+          name: "bharat",
+          jerseyNo: 130,
+          profileImage: "",
+          teamName: "GameTeam1",
+          teamLogo:
+            "http://localhost:3000/images/1659335359103-5798f0b7-11c0-4a5b-831b-a..(1)_1658503492638_1658743130823(1).jpg",
+          // userId:"63ec84948eb990d68583558e"
+        },
+        (ack) => {}
+      );
+      socket.on("sendAndReceiveTeamScore", (data) => {
+        console.log("score", data);
+      });
+      socket.on("getGamePlayerstats", (data) => {
+        console.log("getGamePlayerstats", data);
+      });
+      socket.on("getGameSummary", (data) => {
+        console.log("summ", data);
+      });
+      socket.on("getStatsDetails", (data) => {
+        console.log("statsDetails", data);
+      });
+    }
+
+    function deleteGameScores() {
+      socket.emit(
+        "deleteGameScores",
+        {
+          statsId: "64f5936bcfc8bca124782ee9",
+          calendarEventId: "64c3a06fedb238a556cb989f",
+          sessionId:"64f21654245c07ea96122710", 
+          teamId: "64c3a023edb238a556cb96fc", 
+          substituteStatsIds: [
+          ], //replace substituteGameSummaryIds
+          statSessionType: "live",
+          userSessionIteration: 1,
+          userId: "64b7cace2e1a63b30485d867",
+        },
+        (ack) => {}
+      );
+      socket.on("sendAndReceiveTeamScore", (data) => {
+        console.log("score", data);
+      });
+      socket.on("deleteGameScores", (data) => {
+        console.log("delete", data);
+      });
+      socket.on("getGamePlayerstats", (data) => {
+        console.log("stats", data);
+      });
+      socket.on("getStatsDetails", (data) => {
+        console.log("statsDetails", data);
+      });
+    }
+
+    function addNewScore() {
+      socket.emit(
+        "addNewScore",
+        {
+          statsId: "64feead0fc6688203dbb534b",
+          sessionId:"64febc752dfa5feb6bfcc600", 
+          statTypeId: "64d256931acffc156a8bf0bb",
+          calendarEventId: "64febc552dfa5feb6bfcc55c", //gameId
+          teamId: "64fb0971bf2df3558ea2aa3b", //63f871fda97e2c3d93b3bc64
+          // playerId: "64d1de4ff031fc36b365c09e", // new it will be team role _id
+          userId: "64c0ad76d184968b6e410fa1",
+          // type: "points",
+          points: 10,
+          increment: false,
+          quarter: "1qt",
+          fullName: "points",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          name: "bharat",
+          jerseyNo: 130,
+          profileImage: "",
+          teamName: "GameTeam1",
+          teamLogo:
+            "http://localhost:3000/images/1659335359103-5798f0b7-11c0-4a5b-831b-a..(1)_1658503492638_1658743130823(1).jpg",
+          addStatBelow: false, // add parameter for summary add above or below
+        },
+        (ack) => {}
+      );
+      socket.on("addNewScore", (data) => {
+        console.log(data);
+      });
+      socket.on("getStatsDetails", (data) => {});
+    }
+
+    function updateEventQuarter() {
+      socket.emit(
+        "updateEventQuarter",
+        {
+          sessionId:"", 
+          quarterStatTypeId: "649d44dc5d5fb36e9e77e282",
+          calendarEventId: "6481b019943e747043ee4d78",
+          quarter: "1hf",
+          fullName: "1HF",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("sendAndReceiveTeamScore", (data) => {
+        console.log(data);
+      });
+      socket.on("getGameSummary", (data) => {
+        console.log("summary", data);
+      });
+    }
+
+    function getGameRulesSetting() {
+      socket.emit(
+        "getGameRulesSetting",
+        {
+          sessionId:"64ff84d998c29c19bcbd440c", 
+          calendarEventId: "64fac39158e25a7c84d15f7b",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("getGameSummary", (data) => {});
+      socket.on("getGameRulesSetting", (data) => {
+        console.log(data);
+      });
+    }
+
+    function updateGameRulesSetting() {
+      socket.emit(
+        "updateGameRulesSetting",
+        {
+          sessionId:"64ff9d0f98c29c19bcc397b9", 
+          calendarEventId: "64feeecb260059b5af7bce25",
+          // sessionId:"650408837116daf96cca6607", 
+          // calendarEventId: "650407867116daf96cca6310",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          periodLength:18,
+          // timeoutType: "half",
+   
+          userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("getGameRulesSetting", (data) => {
+        console.log(data);
+      });
+    }
+
+    function getFullGameSummary() {
+      socket.emit(
+        "getFullGameSummary",
+        {
+          calendarEventId: "64c795279ec32d28ada38d7c",
+          sessionId:"", 
+          statSessionType: "live",
+          userSessionIteration: 1,
+          quarter:"",
+          summaryStatIn: false, //false outside stat tracker screen & true inside game screen
+          userId:"" //64057742cc2fa6325d1bbe1e dis  //645110e692e89e82d923d470
+        },
+        (ack) => {}
+      );
+      socket.on("getFullGameSummary", (data) => {
+      console.log("getFullGameSummary", data);
+    });
+
+    }
+
+
+    function getGameTeamMembers() {
+      socket.emit(
+        "getGameTeamMembers",
+        {
+          calendarEventId: "64fae1b058e25a7c84d29b25", //6481b019943e747043ee4d78
+          //sessionId:"", 
+          statSessionType: "live",
+          isDemoStats: false,
+          userSessionIteration: 1,
+          //userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("getGameTeamMembers", (data) => {
+        console.log(data);
+      });
+    }
+    //roaster team players
+    function updateTeamPlayers() {
+      socket.emit(
+        "updateTeamPlayers",
+        {
+          calendarEventId: "6481b019943e747043ee4d78",
+          sessionId:"", 
+          teamId: "64a556cdf6375a7798ae38d2",
+          players: ["642d9e9fabef0b250d5e6901", "642d9e9fabef0b250d5e6902"],
+          statSessionType: "live",
+          userSessionIteration: 1,
+          userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("getGameTeamMembers", (data) => {
+        console.log("update", data);
+      });
+      socket.on("sendAndReceiveTeamScore", (data) => {});
+    }
+
+    function getGamePlayerstats() {
+      socket.emit(
+        "getGamePlayerstats",
+        {
+          calendarEventId: "64fae1b058e25a7c84d29b25", //6481b019943e747043ee4d78 6481b019943e747043ee4d78
+          sessionId:"",
+          teamOneId: "64f67910b3f078ef6c5aefb2",
+          teamTwoId: "64f960ac762a170ea0e95ca7",
+          quarter: "",
+          type: "stats", //stats || "" (Box empty)
+          statSessionType: "live",
+          userSessionIteration: 1,
+          // userId: "6410455e6d4e58c161289dd5",
+          isDemoStats:false
+        },
+        (ack) => {}
+      );
+      socket.on("getGamePlayerstats", (data) => {
+        console.log(data);
+      });
+    }
+
+
+    function getUpdatedPlayerStats() {
+      socket.emit(
+        "getUpdatedPlayerStats",
+        {
+          calendarEventId: "64fed81e260059b5af7b6c34", //6481b019943e747043ee4d78 6481b019943e747043ee4d78
+          sessionId:"",
+          teamOneId: "640715b8b2e0cca799ff9c8a",
+          teamTwoId: "64fed81d260059b5af7b6c22",
+          quarter: "",
+          type: "stats", //stats || "" (Box empty)
+          statSessionType: "live",
+          userSessionIteration: 1,
+          userId: "",
+          isDemoStats:false
+        },
+        (ack) => {}
+      );
+      socket.on("getUpdatedPlayerStats", (data) => {
+        console.log(data);
+      });
+    }
+
+    
+
+    function playerSubstitute() {
+      socket.emit(
+        "playerSubstitute",
+        
+        {
+          teamId: "64a556c1f6375a7798ae38d1",
+          teamName: "BhavyaTeam1",
+          calendarEventId: "64a55744f6375a7798ae38d3",
+          subOutStatTypeId: "649d44dc5d5fb36e9e77e27e",
+          subInStatTypeId: "649d44dc5d5fb36e9e77e27d",
+          quarter: "1hf",
+          oldPlayerId: [
+            {
+              _id: "64a682d457cdb6850667843f",
+              name: "Kamal",
+              jersey: "18",
+            },
+          ],
+          newPlayerId: [
+            {
+              _id: "64a696d53763422219678ef9",
+              name: "Karan",
+              jersey: "25",
+            },
+          ],
+          userSessionIteration: 1,
+          statSessionType: "recorded",
+          sessionId:"", 
+        },
+
+        (ack) => {}
+      );
+      socket.on("getGameTeamMembers", (data) => {
+        console.log("data", data);
+      });
+      socket.on("playerSubstitute", (data) => {
+        console.log("substitute",data);
+      });
+    }
+
+    function getEventTimeouts() {
+      socket.emit(
+        "getEventTimeouts",
+        {
+          calendarEventId: "64c7d7568bb87a85e4b28243",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          sessionId:"64c8e1a343a8ceded1cf5305", 
+          userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("getEventTimeouts", (data) => {
+        console.log("timeouts", data);
+      });
+    }
+    function updateEventTimeouts() {
+      socket.emit(
+        "updateEventTimeouts",
+        {
+          calendarEventId: "64d08dec55f38f77f07e1dad",
+          teamId: "64c0add8d184968b6e41363d",
+          sessionId:"64d0b119d93dd98cf6a4cd35", 
+          fullStatTypeId: "64c0b3e3bb1cb9fada5183f8", //649927a4b5cdad9967c5f45d
+          thirtySecondStatTypeId: "",
+          quarterStatTypeId: "", //if selected quarter is different
+          timeoutType: "full", //thirtySecond //full
+          quarter: "1hf",
+          statSessionType: "live",
+          userSessionIteration: 1,
+     
+          userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("getEventTimeouts", (data) => {});
+      socket.on("getGameSummary", (data) => {
+        console.log(data);
+      });
+    }
+
+    function addNewPlayer() {
+      socket.emit(
+        "addNewPlayer",
+        {
+
+          calendarEventId: "6481b019943e747043ee4d78",
+          teamId: "641c408f980a83f83ce0cecc",
+          sessionId:"650454c19ef8c75ba346326d", 
+          userId: "64c0ad76d184968b6e410fa1",
+          statSessionType: "recorded",
+          userSessionIteration: 1,
+          players: [
+            {
+              name: "test",
+              jersey: "55",
+            },
+          ],
+          isDemoStats: true,
+        },
+        (ack) => {
+          console.log(ack);
+        }
+      );
+      socket.on("getGameTeamMembers", (data) => {console.log(data)});
+    }
+
+    function updateJerseyNumber() {
+      socket.emit(
+        "updateJerseyNumber",
+        {
+          calendarEventId: "64a55744f6375a7798ae38d3", //6481b019943e747043ee4d78
+          statSessionType: "live",
+          userSessionIteration: 1,
+          teamId: "64a556c1f6375a7798ae38d1",
+          playerId: "64a682d457cdb6850667843f",
+          jersey: 18,
+        },
+        (ack) => {}
+      );
+
+      socket.on("updateJerseyNumber", (data) => {
+        console.log(data);
+      });
+      socket.on("getGameTeamMembers", (data) => {
+        console.log(data);
+      });
+    }
+
+    function addOverTime() {
+      socket.emit(
+        "addOverTime",
+        {
+          quarterStatTypeId: "649927a4b5cdad9967c5f45f",
+          calendarEventId: "6481b019943e747043ee4d78",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          sessionId:"", 
+          quarter: "ot2",
+          countQuarter: 1,
+          addOverTime: true,
+          userId: "",
+        },
+        (ack) => {}
+      );
+      socket.on("sendAndReceiveTeamScore", (data) => {});
+      socket.on("getGameSummary", (data) => {});
+    }
+
+    function getStatsDetails() {
+      socket.emit(
+        "getStatsDetails",
+        {
+          calendarEventId: "651521c5bb4b972c142755d8",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          // userId:"64103ef1220ffe78dc63cb77"
+          // sessionId:"64ca4b7930037f2fe8d70aca", 
+        },
+        (ack) => {}
+      );
+      socket.on("getStatsDetails", (data) => {
+        console.log(data);
+      });
+    }
+
+
+    function updateGameStatsDetails() {
+      socket.emit(
+        "updateGameStatsDetails",
+        {
+            calendarEventId: "6481b019943e747043ee4d78",
+            teamId: "636df1f86f60154cc6cc7feb",
+          postGameNotes: "data222222",
+          coachId: "",
+          offensive: "637b50a61b7a2954e42b51eb",
+          defensive: "",
+          offensiveBonusPoints: 10,
+          defensiveBonusPoints: "",
+          postCoachId: "637b50a61b7a2954e42b51eb",
+          sessionId:"", 
+        },
+        (ack) => {}
+      );
+
+      socket.on("getStatsDetails", (data) => {
+        console.log(data);
+      });
+    }
+
+    //submit socket
+    function submitGameStats() {
+      socket.emit(
+        "submitGameStats",
+        {
+          calendarEventId: "64e08b4d47ae9dd085a19a0e",
+          sessionId:"64ec8de1d9038b08d818a2b0",
+          statSessionType: "live",
+          userSessionIteration: 1,
+          status:"closed",
+          userId: "6410455e6d4e58c161289dd5", // stats recorded id (login id )
+        },
+        (ack) => {}
+      );
+      // socket.on("getBoxScoresByUser", (data) => {
+      // });
+      socket.on("getStatsDetails", (data) => {});
+    }
+
+    function uploadVideoUrl() {
+      socket.emit(
+        "uploadVideoUrl",
+        {
+          calendarEventId: "64e2ff60921c0186df7bd897",
+          videoUrl: "sbk.com",
+          videoLength: "00:00:30",
+          videoResolution: "1080p",
+          userId: "", 
+          type: "live", //FE is sending 
+          liveStreamVideoId:"64e46a63aa3419a432187bc7",
+          thumbnailUrl:"",
+          userId:"64a5e143539b486510d97bf0"
+        },
+        (ack) => {}
+      )
+      // socket.on("getBoxScoresByUser", (data) => {
+      // });
+    }
+
+    function updateVideoPauseTrack() {
+      socket.emit(
+        "updateVideoPauseTrack",
+        {
+          calendarEventId: "64c377dc47bcd6538ee94751",
+          sessionId:"", 
+          statSessionType: "recorded",
+          userSessionIteration: 1,
+          videoId: "64c37a38c08290bf9d376bd4",
+          pauseDuration: "12.10",
+          userId: "64b7bf261cba8018f10d724e",
+        },
+        (ack) => {}
+      );
+    }
+
+    function getGameStatsUsers() {
+      socket.emit(
+        "getGameStatsUsers",
+        {
+          calendarEventId: "651521c5bb4b972c142755d8",
+          teamId: "64d4be88c932d2838b745d3b",
+          //  userId: "64b82ba02ead61ca291b055a",
+          // limit: 15,
+          // page: 1,
+        },
+        (ack) => {}
+      );
+      socket.on("getGameStatsUsers", (data) => {
+        console.log(data);
+      });
+    }
+
+    function getRecordedVideos() {
+      socket.emit(
+        "getRecordedVideos",
+        {
+          calendarEventId: "6508599bb288a471b9b325ea",
+          sessionId:"", 
+          teamId: "64b65198e06eaad50a1689fe",
+          // userId:"64bf898ea23d972c98fbaea3"
+          // limit: 2,
+          // page: 1,
+        },
+        (ack) => {}
+      );
+      socket.on("getRecordedVideos", (data) => {
+        console.log(data);
+      });
+    }
+
+    function getBoxScoresByUser() {
+      socket.emit(
+        "getBoxScoresByUser",
+        {
+          calendarEventId: "64e08b4d47ae9dd085a19a0e",
+          sessionId:"",
+          userId: "640ae39563fc6c926dc71409", //no need 
+          statSessionType: "live",
+          userSessionIteration: 1,
+        },
+        (ack) => {}
+      );
+      socket.on("getBoxScoresByUser", (data) => {
+        console.log(data, "data");
+      });
+    }
+    
+    function getUpdatedBoxScoresByUser() {
+      socket.emit(
+        "getUpdatedBoxScoresByUser",
+        {
+          calendarEventId: "64e08b4d47ae9dd085a19a0e",
+          sessionId:"",
+          userId: "640ae39563fc6c926dc71409", //no need 
+          statSessionType: "live",
+          userSessionIteration: 1,
+        },
+        (ack) => {}
+      );
+      socket.on("getUpdatedBoxScoresByUser", (data) => {
+        console.log(data, "data");
+      });
+    }
+    
+    
+    //confirm stats
+    function confirmStats() {
+      socket.emit(
+        "confirmStats",
+        {
+          calendarEventId: "64e59b51198b6cf9e3818813", //64b8e6fbe1b7bbc915b7cf53
+          currentUserteamId: "64e59a8e198b6cf9e3817e3c", //user this teamId
+          userStats: [
+            {
+              userId: "640253b492549ff3655165c1",
+              statSessionType: "recorded",
+              userSessionIteration: 3,
+              sessionId:"64e651f9b120c0fdc87c61df"
+            },
+          ],
+           videoUrlId:"64e64b89b120c0fdc87c2f8f"
+        },
+        (ack) => {}
+      );
+      socket.on("confirmStats", (data) => {
+        console.log(data);
+      });
+    }
+
+    function deleteStatsByUser() {
+      socket.emit(
+        "deleteStatsByUser",
+        {
+          sessionId:"6515464e619bc19694402134", 
+          calendarEventId: "651521c5bb4b972c142755d8",
+          // userId: "64b7cace2e1a63b30485d867",
+          teamId: "64d4be88c932d2838b745d3b", // no need but now use for to remove primary stats
+          statSessionType: "live",
+          userSessionIteration: 1,
+        },
+        (ack) => {}
+      );
+      socket.on("deleteStatsByUser", (data) => {});
+      socket.on("sessionDeleted", (data) => {
+        console.log("session",data)
+      });
+      socket.on("getBoxScoresByUser", (data) => {});
+    }
+
+    function deleteAllDataByGameId() {
+      socket.emit(
+        "deleteAllDataByGameId",
+        {
+          calendarEventId: "6481b019943e747043ee4d78",
+          userId:"64c0ad76d184968b6e410fa1",
+          teams:["641c408f980a83f83ce0cecc","641c409672b606d81a581777"],
+        },
+        (ack) => {}
+      );
+      socket.on("deleteAllDataByGameId", (data) => {
+        console.log(data);
+      });
+    }
+    function getGameScoresHistory() {
+      socket.emit(
+        "getGameScoresHistory",
+        {
+          calendarEventId: "64d5bfaec34139b3489331fc",
+        },
+        (ack) => {}
+      );
+      socket.on("getGameScoresHistory", (data) => {
+        console.log(data);
+      });
+    }
+
+    function liveStreamStarted() {
+      socket.emit(
+        "liveStreamStarted",
+        {
+          gameId: "6481b019943e747043ee4d78",
+        },
+        (ack) => {}
+      );
+      socket.on("liveStreamStarted", (data) => {});
+    }
+
+    function liveStreamJoinedOrLeft() {
+      socket.emit(
+        "liveStreamJoinedOrLeft",
+        {
+          gameId: "6481b019943e747043ee4d78",
+          isJoined: false,
+        },
+        (ack) => {}
+      );
+      socket.on("liveStreamJoinedOrLeft", (data) => {});
+    }
+
+    // checkJerseyInTeam Not in use
+    function checkJerseyNumberInTeam() {
+      socket.emit(
+        "checkJerseyNumberInTeam",
+        {
+          teamId: "634e48d4c5dbb6dd91d01775",
+          jersey: 7,
+        },
+        (ack) => {}
+      );
+      socket.on("checkJerseyNumberInTeam", (data) => {
+        console.log(data);
+      });
+    }
+  </script>
+  <body>
+    <div class="send">
+      <form action="#" id="form" style="overflow: scroll">
+        <input type="text" name="messageInp" id="input" />
+        <!-- <input id="input" autocomplete="off" /> -->
+        <button class="btn" type="button" onClick="joinRoom()">joinRoom</button>
+        <button class="btn" type="button" onClick="getStatsDetails()">
+          StatsDetails
+        </button>
+        <button class="btn" type="button" onClick="updateStatsEntrance()">
+          updateLiveEntrance
+        </button>
+        <button class="btn" type="button" onClick="sendAndReceiveTeamScore()">
+          sendScore
+        </button>
+        <button class="btn" type="button" onClick="addGameScores()">
+          AddScores
+        </button>
+        <button class="btn" type="button" onClick="getUpdatedPlayerStats()">
+          Socket1
+        </button>
+        <button class="btn" type="button" onClick="deleteStatsByUser()">
+          Socket2
+        </button>
+        <button class="btn" type="button" onClick="submitGameStats()">
+          SumbitStats
+        </button>
+        <button class="btn" type="button" onClick="confirmStats()">
+          ConfirmStats
+        </button>
+      </form>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registration Confirmation</title>
+    <style>
+        table,
+        th,
+        td {
+            border: 1px solid black;
+            border-collapse: collapse;
+        }
+    </style>
+    <% function addHyphenBetweenDayAndMonth(inputDate) {
+        try {
+        const daysOfWeek = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const dayOfWeek = daysOfWeek[inputDate.getDay()];
+        const month = months[inputDate.getMonth()];
+        const day = inputDate.getDate();
+        const year = inputDate.getFullYear();
+        const hours = inputDate.getHours();
+        const minutes = inputDate.getMinutes();
+        const seconds = inputDate.getSeconds();
+
+        const formattedDate = `${dayOfWeek} ${month} ${day} ${year}`;
+        return formattedDate;
+        } catch (e) {
+            return inputDate
+        }
+    } %>
+</head>
+
+<body>
+    <p>
+        <strong>This is a registration confirmation, NOT a payment receipt/verification notice. When payment is received and verified, you will receive a separate payment verification confirmation email.</strong>
+    </p>
+
+    <hr/>
+    <div><strong>Registration Details</strong></div>
+    <ul>
+        <li>
+            <strong>Date Registered:</strong>
+            <span><%- addHyphenBetweenDayAndMonth(dateRegistered)%></span>
+        </li>
+        <li>
+            <strong>Division Registered For:</strong>
+            <span><%=divisionName%></span>
+        </li>
+        <li>
+            <strong>Coach Contact Information:</strong>
+            <span>
+
+                <% coaches.forEach(function(item, index) { %>
+                    <div>
+                        <span>
+                            <span style="text-transform: capitalize;"><%=item.name%></span>
+                        </span>
+                        <div>
+                            <span> - Email: </span><span><%=item.contact.email%></span>
+                        </div>
+                        <div>
+                            <span> - Phone Number: </span><span><%=item.contact.phone%></span>
+                        </div>
+                    </div>
+                <% }) %>
+            </span>
+        </li>
+        <li>
+            <strong>Registration Notes:</strong>
+            <span><%=coachNotes%></span>
+        </li>
+    </ul>
+    <div><strong>Payment Instructions</strong></div>
+    <ul>
+        <li>
+            <strong>Payment Method:</strong>
+            <span><%=paymentMethod%></span>
+        </li>
+        <% if (paymentMethod === "check" && eventMailingAddress) { %>
+            <li><strong style="font-weight:bold;">Check Mailing Address: </strong><span><%= eventMailingAddress %></span></li>
+        <% } else if (paymentMethod === "venmo") { %>
+            <% if (venmoName){%><li><strong style="font-weight:bold;">Venmo Username: </strong><span><%= venmoName %></span></li> <% }%>
+            <% if (venmoPhone){%><li><strong style="font-weight:bold;">Venmo Phone Last 4: </strong><span><%= venmoPhone %></span></li> <% }%>
+        <% }%>
+        <li>
+            <strong>Payment Notes:</strong>
+            <span><%=paymentNotes%></span>
+        </li>
+        <li>
+            <strong>Payment Amount:</strong>
+            <span><%=totalPaid%></span>
+        </li>
+        <li>
+            <strong>Number of Games:</strong>
+            <span><%=minimumGamePerteam%></span>
+        </li>
+    </ul>
+
+    <div>You will receive an email confirmation once your payment has been verified.</div>
+
+    </hr>
+
+    <strong>Registered Team Members and Required Documents</strong>
+    <br>
+    <table style="width: 50%; padding: 10px;">
+        <colgroup>
+            <col style="width: 25%;"/>
+            <col style="width: 25%;"/>
+            <col style="width: 25%;"/>
+        </colgroup>
+        <tr>
+            <th>Role</th>
+            <th>Name</th>
+            <th>Required Docs and Status</th>
+        </tr>
+        <% coaches.forEach(function(item, index) { %>
+            <tr>
+                <td>
+                    <em><span style="text-transform: capitalize;">Coach</span></em>
+                </td>
+                <td>
+                    <span style="text-transform: capitalize;"><%=item.name%></span>
+                </td>
+                <td>
+                    <div><%-item.requirements%></div>
+                </td>
+            </tr>
+        <% }) %>
+        <% players.forEach(function(item, index) { %>
+            <tr>
+                <td>
+                    <em><span style="text-transform: capitalize;">Player</span></em>
+                </td>
+                <td>
+                    <span style="text-transform: capitalize;"><%=item.name%></span>
+                </td>
+                <td>
+                    <div><%-item.requirements%></div>
+                </td>
+            </tr>
+        <% }) %>
+    </table><br>
+
+    <p>If any member of your team has outstanding documents to submit, please ensure they are submitted as soon as possible.</p>
+    <p>Required documents can be submitted by accessing their profile and clicking on the documents tab in the mobile app.</p>
+
+    <p>For questions regarding this registration confirmation, please contact the Event Operator.</p>
+
+    BestRegards,<br>
+    <span>The All Ball Team</span>
+</body>
+</html>

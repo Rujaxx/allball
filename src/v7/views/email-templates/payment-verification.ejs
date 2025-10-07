@@ -1,0 +1,45 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Welcome to All Ball!</title>
+  </head>
+  <body>
+    <h3>All Ball Payment Receipt</h3>
+    <hr/>
+    <div><span style="font-weight:bold;">Team name: </span><span><%= registeredAs %></span></div>
+    <div><span style="font-weight:bold;">Event: </span><span><%= eventName %></span></div>
+    <!-- <div><span style="font-weight:bold;">Event Organizer:</span><span></span></div> -->
+    <div></div>
+    <div><span style="font-weight:bold;">Date Registered: </span><span><%= dateRegistered %></span></div>
+    <div><span style="font-weight:bold;">Payment Verification Date: </span><span><%= datePaid %></span></div>
+    <hr/>
+    <strong>Payment Details:</strong>
+    <div><span style="font-weight:bold;">Total Paid: </span><span><%= totalPaid %></span></div>
+    <div></div>
+    <div><span style="font-weight:bold;">Payment Method: </span><span><%= methodType %></span></div>
+
+    <% if (methodType === "cc") { %>
+      <div><span style="font-weight:bold;">Card Type: </span><span><%= cardType %></span></div>
+      <div><span style="font-weight:bold;">Card Last 4 Digits: </span><span><%= cardLast4 %></span></div>
+    <% } else if (methodType === "check") { %>
+      <div><span style="font-weight:bold;">Check Number: </span><span><%= checkNumber %></span></div>
+    <% } else if (methodType === "venmo") { %>
+      <div><span style="font-weight:bold;">Venmo Username: </span><span><%= venmoName %></span></div>
+    <% } else if (methodType === "ACH") { %>
+        <div><span style="font-weight:bold;">Bank Name: </span><span><%= bankName %></span></div>
+        <div><span style="font-weight:bold;">Account Last 4: </span><span><%= accountLast4 %></span></div>
+    <% } %>
+    <div></div>
+    <div><span style="font-weight:bold;">Payment Notes: </span><span><%= paymentNotes %></span></div>
+    <hr/>
+    <strong>Outstanding Documents: </strong>
+    <div>If any member of your team has outstanding documents to upload, ensure they are uploaded as soon as possible.</div>
+    <div></div>
+    <strong>Contact: </strong>
+    <div>For questions regarding the receipt, please contact the Event Operator.</div>
+    <div></div>
+    <strong>All Ball</strong>
+  </body>
+</html>

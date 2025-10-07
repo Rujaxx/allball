@@ -1,0 +1,29 @@
+const Joi = require("joi");
+const { sendResponse } = require("../helpers/requestHandler.helper");
+
+const uploadVideoValidation = async (req, res, next) => {
+  try {
+    const schema = Joi.object({
+      scheduleId: Joi.required(),
+      videoUrl: Joi.string().required(),
+      videoLength: Joi.string().required(),
+      videoResolution: Joi.string().required(),
+    });
+
+    const { value, error } = schema.validate(req.body);
+
+    if (error !== undefined) {
+      return sendResponse(res, false, 422, error.details[0].message);
+    }
+
+    // set the variable in the request for validated data
+    req.validated = value;
+    next();
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = {
+  uploadVideoValidation,
+};

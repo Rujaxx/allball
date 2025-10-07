@@ -1,0 +1,78 @@
+<html>
+
+<head>
+    <meta charset="utf-8">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/brackets-viewer@latest/dist/brackets-viewer.min.css" />
+    <script type="text/javascript" src="../brackets-viewer.js/dist/brackets-viewer.min.js"></script>
+
+    <title>Display bracket</title>
+</head>
+
+<body style="background: gray;">
+
+    <input type="text" id="bracket-id" style="width: 200px;" />
+    <button type="button" onClick="displayBracket()">Display</button>
+
+    <!-- This div will be used as the root for the library. It must be **perfectly** empty to prevent a FOUC. -->
+    <div class="brackets-viewer"></div>
+
+    <script>
+        async function onMatchClick(match) {
+            try {
+                const { statusMessage } = await fetch(`http://127.0.0.1:7475/api/v6/eventsgamescheduler/web/schedulegame/updategamescore/${match.id}`, {
+                    method: 'PUT',
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        "team1Score": 8,
+                        "team2Score": 4
+                    }),
+                }).then(res => res.json());
+
+                console.log(`Score updated for match ${match.id} (${match.metadata.label}): ${statusMessage}`)
+            } catch {
+                alert('Failed to update game scores.')
+                return
+            }
+
+            await displayBracket()
+        }
+
+        async function displayBracket() {
+            const bracketId = document.getElementById('bracket-id').value
+
+            const response = await fetch(`http://127.0.0.1:7475/api/v6/bracket/${bracketId}`)
+                .catch(() => alert('Failed to fetch bracket data.'))
+                .then(res => res.json());
+
+            if (!response.status) {
+                alert(response.statusMessage)
+                return
+            }
+
+            const { data } = response
+            console.log(data)
+
+            await window.bracketsViewer.render({
+                stages: data.stage,
+                matches: data.match,
+                matchGames: data.match_game,
+                participants: data.participant,
+            }, {
+                onMatchClick: onMatchClick,
+                participantOriginPlacement: 'before',
+                separatedChildCountLabel: true,
+                showSlotsOrigin: true,
+                showLowerBracketSlotsOrigin: true,
+                highlightParticipantOnHover: true,
+                clear: true,
+            })
+
+            console.log('Render finished')
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,98 @@
+<!-- views/index.ejs -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #dateAndZoneForm {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input,
+        select {
+            margin-bottom: 10px;
+            padding: 8px;
+            width: 25%;
+            box-sizing: border-box;
+        }
+
+        button {
+            padding: 10px;
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        #inputDateResult,
+        #utcDateResult,
+        #timezoneDateResult,
+        #offset {
+            margin-top: 20px;
+        }
+
+        #resultContainer {
+            margin-top: 20px;
+        }
+    </style>
+    <title>Calculate offset from given date and timezone</title>
+</head>
+
+<body>
+    <h1>Calculate offset from given date and timezone</h1>
+
+    <form id="dateAndZoneForm">
+        <label for="inputDate">Enter Date:</label>
+        <input type="datetime-local" id="inputDate" name="inputDate" required>
+
+        <label for="timezone">Select an Timezone Option:</label>
+        <select id="timezone" name="timezone">
+            <option value="America/Boise">America/Boise</option>
+            <option value="America/Los_Angeles">America/Los_Angeles</option>
+        </select>
+
+        <button type="submit" onclick="getOffset()">Convert</button>
+    </form>
+    <div id="offset"></div>
+    <script>
+        function getOffset() {
+            var date = document.getElementById('inputDate').value;
+            var timeZone = document.getElementById('timezone').value;
+            let updatedDate = new Date(new Date(date).getFullYear(),new Date(date).getMonth(),new Date(date).getDate());
+            let utcDate = new Date(updatedDate.toLocaleString("en-US", { timeZone: "UTC" }));
+            let tzDate = new Date(updatedDate.toLocaleString("en-US", { timeZone }));
+            let offset = (tzDate.getTime() - utcDate.getTime()) / 3600000;
+
+            // displaying output
+            document.getElementById('offset').innerText = 'Offset: ' + offset;
+
+            // prevent refresh
+            document.getElementById('dateAndZoneForm').addEventListener('submit', function (event) {
+                event.preventDefault();
+            });
+        }
+    </script>
+ 
+</body>
+
+</html>

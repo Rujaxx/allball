@@ -1,0 +1,23 @@
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Failed</title>
+  </head>
+  <body>
+    <h3>All Ball Payment Failure</h3>
+    <hr/>
+    <div><span style="font-weight:bold;">Event: </span><span><%= eventName %></span></div>
+    <div></div>
+    <div><span style="font-weight:bold;">Date Registered: </span><span><%= dateRegistered %></span></div>
+    <div><span style="font-weight:bold;">Payment Verification Date: </span><span><%= datePaid %></span></div>
+    <hr/>
+    <div>We were unable to process your payment.</div>
+    <div><a href="<%= registrationLink %>">Click here to retry payment</a></div>
+    <strong>Contact: </strong>
+    <div>For questions regarding the receipt, please contact the Event Operator.</div>
+    <div></div>
+    <strong>All Ball</strong>
+  </body>
+</html>
